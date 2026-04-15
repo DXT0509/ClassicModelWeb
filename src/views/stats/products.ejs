@@ -1,0 +1,26 @@
+<section class="card">
+  <h2>Thống kê theo mặt hàng</h2>
+
+  <div class="table-wrapper">
+    <table class="table">
+    <thead>
+      <tr>
+        <th>Mã SP</th>
+        <th>Tên sản phẩm</th>
+        <th>Số lượng bán</th>
+        <th>Doanh thu</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.forEach(function (r) { %>
+      <tr>
+        <td><%= r.productCode %></td>
+        <td><%= r.productName %></td>
+        <td><%= r.totalQuantity %></td>
+        <td><%= r.revenue.toLocaleString('vi-VN') %></td>
+      </tr>
+      <% }); %>
+    </tbody>
+    </table>
+  </div>
+</section>

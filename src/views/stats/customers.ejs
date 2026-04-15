@@ -1,0 +1,24 @@
+<section class="card">
+  <h2>Thống kê theo khách hàng</h2>
+
+  <div class="table-wrapper">
+    <table class="table">
+    <thead>
+      <tr>
+        <th>Mã KH</th>
+        <th>Tên khách hàng</th>
+        <th>Doanh thu</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.forEach(function (r) { %>
+      <tr>
+        <td><%= r.customerNumber %></td>
+        <td><%= r.customerName %></td>
+        <td><%= r.revenue.toLocaleString('vi-VN') %></td>
+      </tr>
+      <% }); %>
+    </tbody>
+    </table>
+  </div>
+</section>

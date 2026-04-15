@@ -1,0 +1,27 @@
+<section class="card">
+  <h2>Kết quả báo cáo doanh thu</h2>
+
+  <p>
+    Khoảng thời gian:
+    <strong><%= fromDate %></strong> - <strong><%= toDate %></strong>
+  </p>
+
+  <div class="table-wrapper">
+    <table class="table">
+    <thead>
+      <tr>
+        <th>Ngày</th>
+        <th>Doanh thu</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.forEach(function (r) { %>
+      <tr>
+        <td><%= r.orderDate.toISOString().slice(0, 10) %></td>
+        <td><%= r.revenue.toLocaleString('vi-VN') %></td>
+      </tr>
+      <% }); %>
+    </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,39 @@
+<section class="grid">
+  <div class="card kpi kpi--orders">
+    <div class="kpi-header">
+      <div>
+        <h2 class="kpi-title">Tổng số đơn hàng</h2>
+        <p class="kpi-subtitle">Tất cả đơn hàng trong hệ thống</p>
+      </div>
+      <span class="kpi-icon">📦</span>
+    </div>
+    <p class="kpi-value"><%= kpi.totalOrders %></p>
+  </div>
+
+  <div class="card kpi kpi--customers">
+    <div class="kpi-header">
+      <div>
+        <h2 class="kpi-title">Số lượng khách hàng</h2>
+        <p class="kpi-subtitle">Khách hàng đã phát sinh đơn hàng</p>
+      </div>
+      <span class="kpi-icon">👥</span>
+    </div>
+    <p class="kpi-value"><%= kpi.totalCustomers %></p>
+  </div>
+
+  <div class="card kpi kpi--revenue">
+    <div class="kpi-header">
+      <div>
+        <h2 class="kpi-title">Tổng doanh thu</h2>
+        <p class="kpi-subtitle">Doanh thu cộng gộp từ tất cả đơn hàng</p>
+      </div>
+      <span class="kpi-icon">💰</span>
+    </div>
+    <p class="kpi-value"><%= kpi.totalRevenue.toLocaleString('vi-VN') %></p>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Doanh thu theo tháng</h2>
+  <canvas id="salesByMonthChart" height="120"></canvas>
+</section>

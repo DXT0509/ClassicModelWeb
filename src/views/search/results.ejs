@@ -1,0 +1,37 @@
+<section class="card">
+  <h2>Kết quả tìm kiếm</h2>
+
+  <div class="table-wrapper">
+    <table class="table pivot-table">
+    <thead>
+      <tr>
+        <th>Mã đơn</th>
+        <th>Ngày đặt</th>
+        <th>Trạng thái</th>
+        <th>Khách hàng</th>
+        <th>Mã SP</th>
+        <th>Tên SP</th>
+        <th>Số lượng</th>
+        <th>Đơn giá</th>
+        <th>Thành tiền</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.forEach(function (r) { %>
+      <tr>
+        <td><%= r.orderNumber %></td>
+        <td><%= r.orderDate.toISOString().slice(0, 10) %></td>
+        <td><%= r.status %></td>
+        <td><%= r.customerName %></td>
+        <td><%= r.productCode %></td>
+        <td><%= r.productName %></td>
+        <td><%= r.quantityOrdered %></td>
+        <td><%= r.priceEach.toLocaleString('vi-VN') %></td>
+        <td><%= r.lineTotal.toLocaleString('vi-VN') %></td>
+      </tr>
+      <% }); %>
+    </tbody>
+    </table>
+  </div>
+  <div id="pivot-container"></div>
+</section>

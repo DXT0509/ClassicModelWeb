@@ -1,0 +1,24 @@
+{
+  "name": "classicmodel-analytics",
+  "version": "1.0.0",
+  "description": "Classic Models analytics/reporting site (Node.js + Express + MySQL)",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js"
+  },
+  "keywords": ["classicmodels", "analytics", "reports", "mysql", "express"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.9",
+    "express": "^4.19.0",
+    "mysql2": "^3.9.2",
+    "sequelize": "^6.37.3",
+    "knex": "^3.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

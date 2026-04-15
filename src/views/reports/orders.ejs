@@ -1,0 +1,28 @@
+<section class="card">
+  <h2>Báo cáo đơn hàng</h2>
+
+  <div class="table-wrapper">
+    <table class="table">
+    <thead>
+      <tr>
+        <th>Mã đơn</th>
+        <th>Ngày đặt</th>
+        <th>Trạng thái</th>
+        <th>Khách hàng</th>
+        <th>Tổng tiền</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.forEach(function (r) { %>
+      <tr>
+        <td><%= r.orderNumber %></td>
+        <td><%= r.orderDate.toISOString().slice(0, 10) %></td>
+        <td><%= r.status %></td>
+        <td><%= r.customerName %></td>
+        <td><%= r.orderTotal.toLocaleString('vi-VN') %></td>
+      </tr>
+      <% }); %>
+    </tbody>
+    </table>
+  </div>
+</section>

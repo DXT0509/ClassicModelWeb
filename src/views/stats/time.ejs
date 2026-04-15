@@ -1,0 +1,34 @@
+<section class="card">
+  <h2>Thống kê theo thời gian</h2>
+
+  <form method="get" class="form-inline">
+    <label>
+      Từ ngày
+      <input type="date" name="fromDate" value="<%= fromDate || '' %>" />
+    </label>
+    <label>
+      Đến ngày
+      <input type="date" name="toDate" value="<%= toDate || '' %>" />
+    </label>
+    <button type="submit">Lọc</button>
+  </form>
+
+  <div class="table-wrapper">
+    <table class="table">
+    <thead>
+      <tr>
+        <th>Ngày</th>
+        <th>Doanh thu</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.forEach(function (r) { %>
+      <tr>
+        <td><%= r.orderDate.toISOString().slice(0, 10) %></td>
+        <td><%= r.revenue.toLocaleString('vi-VN') %></td>
+      </tr>
+      <% }); %>
+    </tbody>
+    </table>
+  </div>
+</section>

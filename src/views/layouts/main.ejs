@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title><%= title || 'ClassicModels Analytics' %></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <!-- PivotTable.js CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/pivottable@2.23.0/dist/pivot.min.css"
+    />
+    <!-- Chart.js CDN cho biểu đồ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="layout-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="logo-dot"></span>
+          <span>ClassicModels Analytics</span>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="/">Dashboard</a>
+          <a href="/stats/customers">Khách hàng</a>
+          <a href="/stats/products">Sản phẩm</a>
+          <a href="/search">Tìm kiếm</a>
+        </nav>
+      </aside>
+
+      <div class="layout-main">
+        <header class="top-nav">
+          <div class="top-nav-title"><%= title || 'ClassicModels Analytics' %></div>
+        </header>
+
+        <main class="container">
+          <%- body %>
+        </main>
+
+        <footer class="footer">ClassicModels &copy; <%= new Date().getFullYear() %></footer>
+      </div>
+    </div>
+
+    <!-- Chatbot floating widget -->
+    <button class="chat-toggle" aria-label="Mở chat hỗ trợ">
+      💬
+    </button>
+
+    <div class="chat-panel" aria-live="polite">
+      <div class="chat-header">
+        <span>Trợ lý tìm kiếm</span>
+        <button class="chat-close" aria-label="Đóng chat">×</button>
+      </div>
+      <div class="chat-body" id="chat-messages">
+        <div class="chat-message chat-message-bot">
+          <div class="chat-message-text">
+            Xin chào! Mình có thể giúp bạn phân tích dữ liệu.
+            <br />
+            Bạn có thể thử:
+          </div>
+        </div>
+        <div class="chat-suggestions">
+          <button data-intent="topCustomer">Khách hàng doanh thu cao nhất</button>
+          <button data-intent="topProduct">Sản phẩm doanh thu cao nhất</button>
+          <button data-intent="todayRevenue">Doanh thu hôm nay</button>
+        </div>
+      </div>
+      <form class="chat-input-bar" id="chat-form">
+        <input
+          type="text"
+          id="chat-input"
+          placeholder="Hỏi thử: khách hàng doanh thu cao nhất trong 2023..."
+          autocomplete="off"
+        />
+        <button type="submit">Gửi</button>
+      </form>
+    </div>
+
+    <!-- jQuery + PivotTable.js -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pivottable@2.23.0/dist/pivot.min.js"></script>
+
+    <script src="/js/charts.js"></script>
+    <script src="/js/pivot.js"></script>
+    <script src="/js/chatbot.js"></script>
+  </body>
+</html>

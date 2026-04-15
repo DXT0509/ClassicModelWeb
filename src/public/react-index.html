@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ClassicModels React UI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <!-- Chart.js cho biểu đồ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- React 18 + ReactDOM from CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel để dùng JSX trực tiếp (phù hợp cho demo/học tập) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <header class="top-nav">
+      <div class="brand">ClassicModels React</div>
+      <nav>
+        <a href="#" onclick="window.appNavigate('dashboard'); return false;">Dashboard</a>
+        <a href="#" onclick="window.appNavigate('customers'); return false;">KH</a>
+        <a href="#" onclick="window.appNavigate('products'); return false;">Sản phẩm</a>
+        <a href="#" onclick="window.appNavigate('search'); return false;">Tìm kiếm</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <div id="root"></div>
+    </main>
+
+    <footer class="footer">ClassicModels React UI</footer>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef, useMemo } = React;
+
+      async function fetchJson(url) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Request failed');
+        return res.json();
+      }
+
+      function Dashboard() {
+        const [data, setData] = useState(null);
+        const [loading, setLoading] = useState(true);
+        const [error, setError] = useState(null);
+        const chartRef = useRef(null);
+        const chartInstanceRef = useRef(null);
+
+        useEffect(() => {
+          fetchJson('/api/dashboard')
+            .then((json) => {
+              setData(json);
+              setLoading(false);
+            })
+            .catch((err) => {
+              setError(err.message || 'Lỗi');
+              setLoading(false);
+            });
+        }, []);
+
+        // Vẽ biểu đồ doanh thu theo tháng bằng Chart.js
+        useEffect(() => {
+          if (!data || !chartRef.current || !window.Chart) return;
+
+          const { salesByMonth } = data;
+          const labels = salesByMonth.map((r) => r.month);
+          const values = salesByMonth.map((r) => r.revenue);
+
+          if (chartInstanceRef.current) {
+            chartInstanceRef.current.destroy();
+          }
+
+          chartInstanceRef.current = new window.Chart(chartRef.current.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: 'Doanh thu',
+                  data: values,
+                  backgroundColor: 'rgba(37, 99, 235, 0.6)',
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              plugins: {
+                legend: { position: 'top' },
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                },
+              },
+            },
+          });
+
+          return () => {
+            if (chartInstanceRef.current) {
+              chartInstanceRef.current.destroy();
+            }
+          };
+        }, [data]);
+
+        if (loading) return <p>Đang tải dashboard...</p>;
+        if (error) return <p>Lỗi: {error}</p>;
+
+        const { kpi, salesByMonth } = data;
+
+        return (
+          <>
+            <section className="grid">
+              <div className="card kpi">
+                <h2>Tổng số đơn hàng</h2>
+                <p className="kpi-value">{kpi.totalOrders}</p>
+              </div>
+              <div className="card kpi">
+                <h2>Số lượng khách hàng</h2>
+                <p className="kpi-value">{kpi.totalCustomers}</p>
+              </div>
+              <div className="card kpi">
+                <h2>Tổng doanh thu</h2>
+                <p className="kpi-value">
+                  {kpi.totalRevenue.toLocaleString('vi-VN')}
+                </p>
+              </div>
+            </section>
+
+            <section className="card">
+              <h2>Doanh thu theo tháng (Chart)</h2>
+              <canvas id="salesByMonthChartReact" ref={chartRef} height="120"></canvas>
+            </section>
+          </>
+        );
+      }
+
+      function CustomersStats() {
+        const [rows, setRows] = useState([]);
+        const [loading, setLoading] = useState(true);
+
+        useEffect(() => {
+          fetchJson('/api/stats/customers')
+            .then((json) => {
+              setRows(json.rows || []);
+              setLoading(false);
+            })
+            .catch(() => setLoading(false));
+        }, []);
+
+        if (loading) return <p>Đang tải...</p>;
+
+        return (
+          <section className="card">
+            <h2>Thống kê theo khách hàng (React)</h2>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Mã KH</th>
+                  <th>Tên KH</th>
+                  <th>Doanh thu</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.customerNumber}>
+                    <td>{r.customerNumber}</td>
+                    <td>{r.customerName}</td>
+                    <td>{r.revenue.toLocaleString('vi-VN')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        );
+      }
+
+      function ProductsStats() {
+        const [rows, setRows] = useState([]);
+        const [loading, setLoading] = useState(true);
+
+        useEffect(() => {
+          fetchJson('/api/stats/products')
+            .then((json) => {
+              setRows(json.rows || []);
+              setLoading(false);
+            })
+            .catch(() => setLoading(false));
+        }, []);
+
+        if (loading) return <p>Đang tải...</p>;
+
+        return (
+          <section className="card">
+            <h2>Thống kê theo sản phẩm (React)</h2>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Mã SP</th>
+                  <th>Tên SP</th>
+                  <th>Số lượng</th>
+                  <th>Doanh thu</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.productCode}>
+                    <td>{r.productCode}</td>
+                    <td>{r.productName}</td>
+                    <td>{r.totalQuantity}</td>
+                    <td>{r.revenue.toLocaleString('vi-VN')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        );
+      }
+
+      function SearchOrders() {
+        const [form, setForm] = useState({
+          fromDate: '',
+          toDate: '',
+          customerNumber: '',
+          productCode: '',
+        });
+        const [rows, setRows] = useState([]);
+        const [loading, setLoading] = useState(false);
+
+        const onChange = (e) => {
+          setForm({ ...form, [e.target.name]: e.target.value });
+        };
+
+        const onSubmit = async (e) => {
+          e.preventDefault();
+          setLoading(true);
+          const params = new URLSearchParams();
+          Object.entries(form).forEach(([k, v]) => {
+            if (v) params.append(k, v);
+          });
+          try {
+            const json = await fetchJson('/api/search/orders?' + params.toString());
+            setRows(json.rows || []);
+          } catch (err) {
+            console.error(err);
+          } finally {
+            setLoading(false);
+          }
+        };
+
+        // Pivot đơn giản: gộp doanh thu theo khách hàng
+        const pivotByCustomer = useMemo(() => {
+          const map = new Map();
+          rows.forEach((r) => {
+            const key = r.customerNumber + ' - ' + r.customerName;
+            const prev = map.get(key) || { revenue: 0, quantity: 0 };
+            const amount = Number(r.lineTotal) || 0;
+            const qty = Number(r.quantityOrdered) || 0;
+            prev.revenue += amount;
+            prev.quantity += qty;
+            map.set(key, prev);
+          });
+          return Array.from(map.entries()).map(([key, v]) => ({ key, ...v }));
+        }, [rows]);
+
+        // Pivot đơn giản: gộp doanh thu theo sản phẩm
+        const pivotByProduct = useMemo(() => {
+          const map = new Map();
+          rows.forEach((r) => {
+            const key = r.productCode + ' - ' + r.productName;
+            const prev = map.get(key) || { revenue: 0, quantity: 0 };
+            const amount = Number(r.lineTotal) || 0;
+            const qty = Number(r.quantityOrdered) || 0;
+            prev.revenue += amount;
+            prev.quantity += qty;
+            map.set(key, prev);
+          });
+          return Array.from(map.entries()).map(([key, v]) => ({ key, ...v }));
+        }, [rows]);
+
+        return (
+          <>
+            <section className="card">
+              <h2>Tìm kiếm đơn hàng (React)</h2>
+              <form className="form-grid" onSubmit={onSubmit}>
+                <div>
+                  <label>
+                    Từ ngày
+                    <input type="date" name="fromDate" value={form.fromDate} onChange={onChange} />
+                  </label>
+                </div>
+                <div>
+                  <label>
+                    Đến ngày
+                    <input type="date" name="toDate" value={form.toDate} onChange={onChange} />
+                  </label>
+                </div>
+                <div>
+                  <label>
+                    Mã KH
+                    <input
+                      type="number"
+                      name="customerNumber"
+                      value={form.customerNumber}
+                      onChange={onChange}
+                    />
+                  </label>
+                </div>
+                <div>
+                  <label>
+                    Mã SP
+                    <input
+                      type="text"
+                      name="productCode"
+                      value={form.productCode}
+                      onChange={onChange}
+                    />
+                  </label>
+                </div>
+                <div>
+                  <button type="submit">Tìm kiếm</button>
+                </div>
+              </form>
+            </section>
+
+            <section className="card">
+              <h3>Kết quả chi tiết</h3>
+              {loading ? (
+                <p>Đang tìm...</p>
+              ) : (
+                <table className="table pivot-table">
+                  <thead>
+                    <tr>
+                      <th>Mã đơn</th>
+                      <th>Ngày đặt</th>
+                      <th>Trạng thái</th>
+                      <th>Khách hàng</th>
+                      <th>Mã SP</th>
+                      <th>Tên SP</th>
+                      <th>Số lượng</th>
+                      <th>Đơn giá</th>
+                      <th>Thành tiền</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((r) => (
+                      <tr key={`${r.orderNumber}-${r.productCode}`}>
+                        <td>{r.orderNumber}</td>
+                        <td>{new Date(r.orderDate).toISOString().slice(0, 10)}</td>
+                        <td>{r.status}</td>
+                        <td>{r.customerName}</td>
+                        <td>{r.productCode}</td>
+                        <td>{r.productName}</td>
+                        <td>{r.quantityOrdered}</td>
+                        <td>{r.priceEach.toLocaleString('vi-VN')}</td>
+                        <td>{r.lineTotal.toLocaleString('vi-VN')}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+
+            <section className="card">
+              <h3>Pivot theo khách hàng</h3>
+              <table className="table pivot-table">
+                <thead>
+                  <tr>
+                    <th>Khách hàng</th>
+                    <th>Tổng số lượng</th>
+                    <th>Tổng doanh thu</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pivotByCustomer.map((r) => (
+                    <tr key={r.key}>
+                      <td>{r.key}</td>
+                      <td>{r.quantity}</td>
+                      <td>{r.revenue.toLocaleString('vi-VN')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+
+            <section className="card">
+              <h3>Pivot theo sản phẩm</h3>
+              <table className="table pivot-table">
+                <thead>
+                  <tr>
+                    <th>Sản phẩm</th>
+                    <th>Tổng số lượng</th>
+                    <th>Tổng doanh thu</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pivotByProduct.map((r) => (
+                    <tr key={r.key}>
+                      <td>{r.key}</td>
+                      <td>{r.quantity}</td>
+                      <td>{r.revenue.toLocaleString('vi-VN')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          </>
+        );
+      }
+
+      function App() {
+        const [page, setPage] = useState('dashboard');
+
+        // Cho phép nav đơn giản từ menu header
+        window.appNavigate = (p) => setPage(p);
+
+        if (page === 'customers') return <CustomersStats />;
+        if (page === 'products') return <ProductsStats />;
+        if (page === 'search') return <SearchOrders />;
+        return <Dashboard />;
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+
+    <!-- Chatbot floating widget (same as EJS layout) -->
+    <button class="chat-toggle" aria-label="Mở chat hỗ trợ">
+      💬
+    </button>
+
+    <div class="chat-panel" aria-live="polite">
+      <div class="chat-header">
+        <span>Trợ lý tìm kiếm</span>
+        <button class="chat-close" aria-label="Đóng chat">×</button>
+      </div>
+      <div class="chat-body" id="chat-messages">
+        <div class="chat-message chat-message-bot">
+          <div class="chat-message-text">
+            Xin chào! Mình có thể giúp bạn phân tích dữ liệu.
+            <br />
+            Bạn có thể thử:
+          </div>
+        </div>
+        <div class="chat-suggestions">
+          <button data-intent="topCustomer">Khách hàng doanh thu cao nhất</button>
+          <button data-intent="topProduct">Sản phẩm doanh thu cao nhất</button>
+          <button data-intent="todayRevenue">Doanh thu hôm nay</button>
+        </div>
+      </div>
+      <form class="chat-input-bar" id="chat-form">
+        <input
+          type="text"
+          id="chat-input"
+          placeholder="Hỏi thử: khách hàng doanh thu cao nhất trong 2023..."
+          autocomplete="off"
+        />
+        <button type="submit">Gửi</button>
+      </form>
+    </div>
+
+    <!-- Chatbot logic -->
+    <script src="/js/chatbot.js"></script>
+  </body>
+</html>

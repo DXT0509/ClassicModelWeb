@@ -1,0 +1,8 @@
+<section class="card">
+  <h2>Lỗi hệ thống</h2>
+  <p>Đã xảy ra lỗi trong quá trình xử lý.</p>
+  <% if (process.env.NODE_ENV === 'development' && error) { %>
+  <pre><%= error.stack %></pre>
+  <% } %>
+  <a href="/" class="btn">Về Dashboard</a>
+</section>
